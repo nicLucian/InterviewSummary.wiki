@@ -115,3 +115,78 @@ Map是一个键值对的数据映射
 常见的List有ArrayList和LinkedList  
 ArrayList底层使用数据来存储数据  
 LinkedList底层使用链表来实现  
+
+### 24.HashMap和HashTable有什么区别
+①HashMap的方法是不同步的，而HashTable的方法都是同步的
+②HashMap的Key和Value都允许为空，而HashTable的键值都不允许为空
+
+### 25.HashMap和HashSet怎么判断集合元素重复
+首先HashSet的内部实现是利用HashMap，所以判断的算法是一样的
+对于HashMap，首先对去Key的hash值，取出对应的链表，如果链表为空则不存在重复的元素；如果链表不为空则遍历这个链表，看这个链表中的元素的Key是否和当前的Key相等(== equals)
+
+### 26.ArrayList和LinkedList的区别
+ArrayList内部使用数组实现，通过索引查询效率较高，但是插入删除效率较低
+LinkedList内部使用链表实现，掺入删除料率较高，通过索引查询效率较低
+
+### 27.手写链表的逆序代码
+利用栈来实现，现将链表所有元素入栈，再将所有元素出栈即可
+
+### 28.判断单链表是否成环
+龟兔赛跑，一个节点以2的速度遍历链表，一个节点以1的速度遍历链表，如果两个节点相遇则成环，如果速度为2的节点遍历的时候的后继节点为null则不成环
+
+### 29.开启线程的三种方式
+①实现Runnable
+②继承Thread
+③使用线程池
+
+### 30.run()和start()方法的区别
+仅仅调用run()方法并不会开启县城，调用start()方法，则会调用native的方法开启线程，并在start()方法中会调用run方法
+
+### 31.如何控制某个方法允许并发访问线程的个数？
+在方法前面加上sycnchronized关键字可以控制一个方法在同一时间内只允许一个线程访问
+
+### 32.Java中wait和Sleep方法的不同
+①wait是Object的一个方法，sleep是Thread类中的方法
+②wait方法必须在同步代码快中执行，就是说调用wait之前必须先获取锁，调用wait之后就会释放锁，调用Sleep方法则没有这个限制
+
+### 33.线程如何关闭
+①线程本身是无法关闭的，能让线程执行完成或者在执行过程中抛出异常，
+②可以利用线程的interrupt的方式，因为wait，join方法会监听线程的interrupt状态，如果线程在wait状态下被interrupt了，就会抛出ThreadInterruptException的异常，我们可以catch住这个异常让线程的run方法提前返回
+
+### 34.Synchronized的用法
+synchronized可用在普通方法、静态方法和方法中的代码块中，
+如果用在普通方法上则锁的是当前的对象，用在静态方法上则锁的是当前的类对象，用在代码块中则需要传入一个非空对象作为锁
+
+### 35.synchronized的原理
+从锁代码块说起
+被synchronized锁住的代码块，在编译的时候会在代码块的前面加上monitorenter的指令，在代码块后面加上monitorexit指令
+当有线程进入代码块时，就会获取这个锁，这个锁的计数器变成1，当前线程重复获取锁的时候，锁的线程就加1
+当另外的线程进入代码块的时候，就会检测这个计数器，如果计数器不为0就等待，从而达到同一时间只会有一个线程进入同步代码块
+
+### 36.volitale的原理
+volitale保证数据一致性的原理：
+这需要从java的内存模型说起，cpu的读写速度要远远高于内存的读写速度，所以每个cpu都已自己的高速缓存，线程读取内存中的对象时需要先将内存中的数据写入到缓存中，然后提供给cpu使用
+而这个过程并不是原子性的，所以当多线程访问时，有可能导致数据不一致的问题，而使用当使用volitale时，会使每次读这个变量时都会读到最近一次写入内存的值，从而保证数据的一致性
+
+### 37.synchronized和volitale的区别
+synchronized可以保证原子性，volitale不能
+
+### 38.synchronized和Lock的区别
+synchronized锁的粒度比Lock的粒度要大，更耗性能
+
+### 39.Activity之间的通信方式
+①Activity可以通过Intent传递数据，但是这个方式是通过binder传输的，而binder传输数据时，数据量不能超过1M，否则会抛异常
+②可以通过EventBus来传输，可以避免上述异常
+
+### 40.横竖屏切换的时候，Activity的生命周期
+一般情况下横竖屏切换的时候，Activity会重新创建，Activity的生命周期都会走一遍
+可以在manifest文件配置来改变这一种情况，具体是讲Activity的configChanges配置为orientation|resize|keyboardHidden
+
+### 41.两个Activity之间跳转时必然会执行的是哪几个方法？
+当AActivity start 一个BActivity时，Activity会走onPause方法，接着走BActivity的onCreate, onStart, onResume方法，接着走AActivity的onStop方法
+
+### 42.Activity的四种启动模式对比
+standard模式：默认的启动模式，无论栈中是否有Activity对象，都会新建一个Activity
+singleTop：栈顶复用模式，当栈顶有当前的Activity时，会复用栈顶的Activity，并回调Activity的onNewIntent方法
+singleTask：栈内复用模式，当栈顶有这个Activity的实例时跟singleTop一致，当这个Activity不在栈顶，在栈中时，会将这个Activity上面的Activity移除，并调用这个Activity的onNewIntent方法
+singleInstance: 每次都会新建一个栈，然后将这个Activity放到这个栈里面，并将这个栈设置为前台栈
